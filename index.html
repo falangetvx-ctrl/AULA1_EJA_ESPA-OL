@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clase 01 — ¡Hola, Mundo! (Lúdico • EF)</title>
+
+  <!-- =========================================================
+       ✅ INÍCIO — ESTILOS (CSS)
+       - Paleta colorida
+       - Layout em cards
+       - Componentes (botões, chips, jogo da memória, etc.)
+       ========================================================= -->
+  <style>
+    :root{
+      --primary:#FF5733;
+      --secondary:#3357FF;
+      --success:#28B463;
+      --highlight:#FFC300;
+
+      --bg:#f4f7f6;
+      --paper:#ffffff;
+      --txt:#333;
+
+      --soft:#f1f5f9;
+      --shadow: 0 10px 25px rgba(0,0,0,.10);
+      --radius: 20px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      margin:0;
+      padding:20px;
+      color:var(--txt);
+    }
+
+    /* =========================================================
+       ✅ CONTAINER PRINCIPAL (card grande)
+       ========================================================= */
+    .container{
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    h1{
+      text-align:center;
+      color:var(--primary);
+      margin:0 0 10px 0;
+    }
+
+    .subtitle{
+      text-align:center;
+      margin:0 0 20px 0;
+      color:#555;
+      font-weight:600;
+    }
+
+    /* =========================================================
+       ✅ BARRA DE PROGRESSO (mostra “quantas atividades já fez”)
+       ========================================================= */
+    .progressWrap{
+      background:#e9eef6;
+      border-radius: 999px;
+      overflow:hidden;
+      margin: 14px 0 24px 0;
+      border: 2px solid #d7e2f1;
+    }
+    .progressBar{
+      width:0%;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      color:#fff;
+      font-weight:800;
+      text-align:center;
+      transition: .25s ease;
+      white-space:nowrap;
+    }
+
+    /* =========================================================
+       ✅ CARD INFO (intro lúdica)
+       ========================================================= */
+    .introCard{
+      background:#e3f2fd;
+      border: 4px solid #1976d2;
+      padding: 18px;
+      border-radius: 18px;
+      margin: 12px 0 18px 0;
+    }
+    .introTitle{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .introTitle span{ font-size:40px; }
+    .introTitle h2{
+      margin:0;
+      color:#0d47a1;
+      font-size:1.3rem;
+    }
+    .introBox{
+      background:#fff;
+      padding:14px;
+      border-radius: 12px;
+      margin: 10px 0;
+      box-shadow: 2px 2px 6px rgba(0,0,0,.06);
+    }
+    .introBox p{ margin:0; line-height:1.35; font-size:1.05rem; }
+
+    /* =========================================================
+       ✅ REGISTRO (nome/escola/turma)
+       ========================================================= */
+    .registro{
+      background:#eee;
+      padding:18px;
+      border-radius: 14px;
+      margin: 18px 0 24px 0;
+      border-left: 6px solid var(--secondary);
+    }
+    .registro h3{ margin:0 0 10px 0; }
+    input, select{
+      width:100%;
+      padding: 10px;
+      margin: 10px 0;
+      border:1px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px;
+      background:#fff;
+    }
+
+    /* =========================================================
+       ✅ SEÇÕES / ATIVIDADES (cards)
+       ========================================================= */
+    .section{
+      margin: 18px 0 26px 0;
+      padding: 18px;
+      border: 2px dashed #ddd;
+      border-radius: 16px;
+      background: #fff;
+    }
+    .section h2{
+      margin:0 0 10px 0;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .chip{
+      display:inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight:900;
+      color:#fff;
+      font-size: .95rem;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    /* =========================================================
+       ✅ BOTÕES
+       ========================================================= */
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight:900;
+      transition: .15s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0px); }
+
+    .btn-audio{ background: var(--secondary); color:#fff; }
+    .btn-check{ background: var(--success); color:#fff; }
+    .btn-reset{ background:#111827; color:#fff; }
+    .btn-soft{ background:#e8eefc; color:#1f3a8a; border: 2px solid #c7d2fe; }
+
+    /* =========================================================
+       ✅ FEEDBACK (mensagens OK/erro)
+       ========================================================= */
+    .feedback{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      display:none;
+      font-weight:800;
+    }
+    .ok{ background:#dcfce7; border:2px solid #22c55e; color:#14532d; }
+    .bad{ background:#fee2e2; border:2px solid #ef4444; color:#7f1d1d; }
+
+    /* =========================================================
+       ✅ SOPA DE LETRAS (grid)
+       ========================================================= */
+    .sopaWrap{
+      display:flex;
+      justify-content:center;
+      margin: 10px 0;
+    }
+    .sopa-letras{
+      display:grid;
+      grid-template-columns: repeat(6, 46px);
+      gap: 8px;
+      user-select:none;
+    }
+    .cell{
+      width:46px;
+      height:46px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: var(--highlight);
+      font-weight: 900;
+      border-radius: 10px;
+      cursor:pointer;
+      border: 2px solid rgba(0,0,0,.10);
+      transition:.15s ease;
+    }
+    .cell:hover{ filter:brightness(.98); transform: translateY(-1px); }
+    .cell.found{
+      background: var(--success);
+      color:#fff;
+      border-color: rgba(0,0,0,.08);
+    }
+
+    /* =========================================================
+       ✅ “ARRASTE AS PALAVRAS” (draggable)
+       ========================================================= */
+    .dropZone{
+      flex:1;
+      min-width: 260px;
+      background: var(--soft);
+      border: 3px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .dropTitle{
+      font-weight:900;
+      margin-bottom:10px;
+      color:#0f172a;
+    }
+    .wordBank{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:10px;
+      border-radius: 16px;
+      background:#fff;
+      border:2px solid #e5e7eb;
+    }
+    .dragWord{
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      font-weight: 900;
+      cursor: grab;
+      user-select:none;
+    }
+    .slot{
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 14px;
+      background:#fff;
+      border:2px solid #dbeafe;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .slot strong{ color:#1d4ed8; }
+
+    /* =========================================================
+       ✅ QUIZ (opções)
+       ========================================================= */
+    .quizOption{
+      display:block;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid #e5e7eb;
+      margin: 8px 0;
+      cursor:pointer;
+      background:#fff;
+      font-weight:800;
+    }
+    .quizOption:hover{ background:#f8fafc; }
+    .quizOption.correct{ border-color:#22c55e; background:#dcfce7; }
+    .quizOption.wrong{ border-color:#ef4444; background:#fee2e2; }
+
+    /* =========================================================
+       ✅ JOGO DA MEMÓRIA (emojis)
+       ========================================================= */
+    .memoryGrid{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(70px, 1fr));
+      gap:10px;
+      margin-top: 10px;
+      user-select:none;
+    }
+    .card{
+      background:#111827;
+      color:#fff;
+      border-radius: 16px;
+      padding: 18px 0;
+      text-align:center;
+      font-size: 26px;
+      cursor:pointer;
+      font-weight:900;
+    }
+    .card.revealed{
+      background:#fff;
+      color:#111827;
+      border:2px solid #e5e7eb;
+    }
+    .card.matched{
+      background: var(--success);
+      color:#fff;
+    }
+
+    /* =========================================================
+       ✅ BOTÃO FINAL + CERTIFICADO
+       ========================================================= */
+    .btn-finalizar{
+      background: var(--success);
+      color:#fff;
+      width:100%;
+      padding: 18px;
+      border:none;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 1000;
+      cursor:pointer;
+      margin-top: 10px;
+    }
+    .btn-finalizar:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+    }
+
+    #certificado{
+      display:none;
+      text-align:center;
+      border: 10px double var(--success);
+      padding: 30px;
+      margin-top: 22px;
+      background:#fff;
+      border-radius: 16px;
+    }
+
+    .miniNote{
+      font-size:.95rem;
+      background:#fff7ed;
+      border:2px solid #fed7aa;
+      padding: 10px;
+      border-radius: 14px;
+      margin-top: 10px;
+    }
+  </style>
+  <!-- =========================================================
+       ✅ FIM — ESTILOS (CSS)
+       ========================================================= -->
+</head>
+
+<body>
+  <!-- =========================================================
+       ✅ INÍCIO — HTML / ESTRUTURA DA AULA
+       ========================================================= -->
+  <div class="container">
+
+    <!-- =========================================================
+         ✅ TÍTULO + SUBTÍTULO
+         ========================================================= -->
+    <h1>🌟 Clase 01: ¡Hola, Mundo!</h1>
+    <p class="subtitle">Aula lúdica • Ensino Fundamental • AEE friendly ✅</p>
+
+    <!-- =========================================================
+         ✅ PROGRESSO (barra)
+         - Atualiza conforme atividades concluídas
+         ========================================================= -->
+    <div class="progressWrap" aria-label="Progresso da aula">
+      <div id="progressBar" class="progressBar">Progresso: 0%</div>
+    </div>
+
+    <!-- =========================================================
+         ✅ INTRO LÚDICA (explicação curtinha)
+         ========================================================= -->
+    <div class="introCard">
+      <div class="introTitle">
+        <span>🤝</span>
+        <h2>Gente nova, amigos novos!</h2>
+      </div>
+
+      <div class="introBox">
+        <p>
+          <b>1) “Oi” em Espanhol:</b> falamos
+          <span style="color:#d32f2f; font-size:1.3rem;"><b>¡HOLA!</b></span><br/>
+          <small>👉 O <b>H</b> é mudo (não faz som), como em <b>H</b>oje.</small>
+        </p>
+      </div>
+
+      <div class="introBox">
+        <p>
+          <b>2) Quem sou eu?</b><br/>
+          Diga: <span style="color:#1976d2;"><b>"Mi nombre es..."</b></span> + seu nome.
+          <br/>Seu nome é a palavra mais importante do mundo! 🌟
+        </p>
+      </div>
+
+      <div class="introBox">
+        <p>
+          <b>3) Como eu me sinto?</b><br/>
+          Use emojis para mostrar: <b>Bien</b> 😊 / <b>Cansado</b> 😴 / <b>Feliz</b> 🌟
+        </p>
+      </div>
+
+      <div style="margin-top: 12px; text-align:center; color:#0d47a1; font-weight:900;">
+        Espanhol e Português são irmãos! 👫 Você já sabe muita coisa! 💙
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ✅ REGISTRO DO ESTUDANTE
+         - Necessário para liberar certificado
+         ========================================================= -->
+    <div class="registro">
+      <h3>📝 Registro de Estudiante</h3>
+      <input type="text" id="nome" placeholder="Seu Nome Completo" />
+      <input type="text" id="escola" placeholder="Nome da Escola" />
+      <input type="text" id="turma" placeholder="Sua Turma (Ex: 6º A)" />
+      <div class="miniNote">
+        🔐 Dica: Preencha direitinho. O certificado aparece no final!
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 1 — ESCUCHAR / REPETIR
+         - Botão fala em espanhol
+         - Botão “repetir”
+         - Marca como concluída ao clicar
+         ========================================================= -->
+    <div class="section" id="sec1">
+      <h2>
+        1. <span class="chip" style="background:var(--secondary);">ESCUCHAR</span>
+        <span>🎧</span>
+      </h2>
+
+      <p>Clique no botão e repita em voz alta:</p>
+
+      <div class="row">
+        <button class="btn btn-audio" onclick="speakES('¡Hola! Buenos días'); complete('audio1')">
+          🔊 ¡HOLA! Buenos días
+        </button>
+
+        <button class="btn btn-soft" onclick="speakES('Mi nombre es...'); complete('audio1')">
+          🔁 Mi nombre es...
+        </button>
+      </div>
+
+      <p><em>Dica: O “H” não tem som, como em “Hoje”!</em></p>
+
+      <div id="fb-audio1" class="feedback ok">✅ Muito bem! Você treinou a escuta.</div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 2 — SOPA DE LETRAS (HOLA)
+         - Clique nas letras para marcar
+         - Ao marcar H,O,L,A => conclui
+         ========================================================= -->
+    <div class="section" id="sec2">
+      <h2>
+        2. <span class="chip" style="background:var(--highlight); color:#111;">SOPA DE LETRAS</span>
+        <span>🔎</span>
+      </h2>
+
+      <p>Encontre e clique nas letras da palavra <b>H O L A</b> (em qualquer ordem):</p>
+
+      <div class="sopaWrap">
+        <div class="sopa-letras" id="sopa">
+          <!-- Linhas 6x6 (simples e grande para EF) -->
+          <!-- Você pode trocar letras depois, se quiser -->
+          <div class="cell" data-letter="H">H</div>
+          <div class="cell" data-letter="X">X</div>
+          <div class="cell" data-letter="O">O</div>
+          <div class="cell" data-letter="M">M</div>
+          <div class="cell" data-letter="A">A</div>
+          <div class="cell" data-letter="Q">Q</div>
+
+          <div class="cell" data-letter="P">P</div>
+          <div class="cell" data-letter="L">L</div>
+          <div class="cell" data-letter="R">R</div>
+          <div class="cell" data-letter="S">S</div>
+          <div class="cell" data-letter="T">T</div>
+          <div class="cell" data-letter="U">U</div>
+
+          <div class="cell" data-letter="V">V</div>
+          <div class="cell" data-letter="W">W</div>
+          <div class="cell" data-letter="Y">Y</div>
+          <div class="cell" data-letter="Z">Z</div>
+          <div class="cell" data-letter="B">B</div>
+          <div class="cell" data-letter="C">C</div>
+
+          <div class="cell" data-letter="D">D</div>
+          <div class="cell" data-letter="E">E</div>
+          <div class="cell" data-letter="F">F</div>
+          <div class="cell" data-letter="G">G</div>
+          <div class="cell" data-letter="I">I</div>
+          <div class="cell" data-letter="J">J</div>
+
+          <div class="cell" data-letter="K">K</div>
+          <div class="cell" data-letter="N">N</div>
+          <div class="cell" data-letter="Ñ">Ñ</div>
+          <div class="cell" data-letter="O">O</div>
+          <div class="cell" data-letter="L">L</div>
+          <div class="cell" data-letter="A">A</div>
+
+          <div class="cell" data-letter="H">H</div>
+          <div class="cell" data-letter="L">L</div>
+          <div class="cell" data-letter="O">O</div>
+          <div class="cell" data-letter="A">A</div>
+          <div class="cell" data-letter="X">X</div>
+          <div class="cell" data-letter="X">X</div>
+        </div>
+      </div>
+
+      <div id="fb-sopa" class="feedback ok">✅ Perfeito! Você encontrou H-O-L-A!</div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 3 — COMO VOCÊ SE SENTE? (selecionar)
+         - Ao escolher e clicar OK => conclui
+         ========================================================= -->
+    <div class="section" id="sec3">
+      <h2>
+        3. <span class="chip" style="background:var(--primary);">COMPLETAR</span>
+        <span>😊</span>
+      </h2>
+
+      <p>¿Cómo estás hoy? (Como você está hoje?)</p>
+
+      <select id="humor">
+        <option value="">— Escolha uma opção —</option>
+        <option value="Estoy muy bien 😊">Estou muito bem 😊 (Estoy muy bien)</option>
+        <option value="Estoy cansado 😴">Estou cansado 😴 (Estoy cansado)</option>
+        <option value="Estoy feliz 🌟">Estou feliz 🌟 (Estoy feliz)</option>
+      </select>
+
+      <button class="btn btn-check" onclick="checkHumor()">✅ Confirmar</button>
+
+      <div id="fb-humor-ok" class="feedback ok">✅ Ótimo! Você completou a frase.</div>
+      <div id="fb-humor-bad" class="feedback bad">⚠️ Escolha uma opção antes de confirmar.</div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 4 — ARRASTE E MONTE FRASES (Mi nombre es / Hola)
+         - Arrastar palavras para o lugar correto
+         - Ao conferir => conclui
+         ========================================================= -->
+    <div class="section" id="sec4">
+      <h2>
+        4. <span class="chip" style="background:#8b5cf6;">ARRASTAR</span>
+        <span>🧩</span>
+      </h2>
+
+      <p>Arraste as palavras para completar as frases:</p>
+
+      <div class="row">
+        <!-- BANCO DE PALAVRAS (origem) -->
+        <div class="wordBank" id="bank">
+          <div class="dragWord" draggable="true" data-word="Hola">Hola</div>
+          <div class="dragWord" draggable="true" data-word="Mi">Mi</div>
+          <div class="dragWord" draggable="true" data-word="nombre">nombre</div>
+          <div class="dragWord" draggable="true" data-word="es">es</div>
+        </div>
+
+        <!-- ZONAS DE DROP -->
+        <div class="dropZone" id="dropArea">
+          <div class="dropTitle">📌 Solte nos espaços corretos:</div>
+
+          <div class="slot" data-accept="Hola">
+            <div>Frase 1: <strong>____</strong></div>
+            <div class="slotValue" aria-label="slot1">?</div>
+          </div>
+
+          <div class="slot" data-accept="Mi nombre es">
+            <div>Frase 2: <strong>____ ____ ____</strong></div>
+            <div class="slotValue" aria-label="slot2">?</div>
+          </div>
+
+          <button class="btn btn-check" onclick="checkDrag()">✅ Conferir</button>
+          <button class="btn btn-reset" onclick="resetDrag()">♻️ Recomeçar</button>
+
+          <div id="fb-drag-ok" class="feedback ok">✅ Excelente! Você montou as frases.</div>
+          <div id="fb-drag-bad" class="feedback bad">❌ Ainda não. Tente de novo (use “Recomeçar”).</div>
+        </div>
+      </div>
+
+      <div class="miniNote">
+        💡 Dica AEE: faça junto com o aluno, repetindo em voz alta quando acertar.
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 5 — QUIZ RÁPIDO (1 pergunta)
+         - Clique na alternativa
+         - Acertou => conclui
+         ========================================================= -->
+    <div class="section" id="sec5">
+      <h2>
+        5. <span class="chip" style="background:#0ea5e9;">QUIZ</span>
+        <span>🧠</span>
+      </h2>
+
+      <p><b>Pergunta:</b> Qual é a forma correta de dizer “Oi” em espanhol?</p>
+
+      <div class="quizOption" onclick="answerQuiz(this, false)">A) Halo</div>
+      <div class="quizOption" onclick="answerQuiz(this, true)">B) ¡Hola!</div>
+      <div class="quizOption" onclick="answerQuiz(this, false)">C) Ola (sem H)</div>
+
+      <div id="fb-quiz-ok" class="feedback ok">✅ Isso! Em espanhol, é <b>¡Hola!</b></div>
+      <div id="fb-quiz-bad" class="feedback bad">❌ Quase! Tente outra opção.</div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 6 — JOGO DA MEMÓRIA (emoji x palavra)
+         - Encontrar pares: emoji + texto
+         - Ao completar todos => conclui
+         ========================================================= -->
+    <div class="section" id="sec6">
+      <h2>
+        6. <span class="chip" style="background:#f97316;">MEMÓRIA</span>
+        <span>🃏</span>
+      </h2>
+
+      <p>Encontre os pares (emoji + palavra):</p>
+
+      <div class="memoryGrid" id="memoryGrid"></div>
+
+      <div id="fb-mem-ok" class="feedback ok">✅ Uau! Você completou o jogo da memória!</div>
+
+      <div class="miniNote">
+        🎯 Objetivo: associar “Feliz 😊 / Cansado 😴 / Bem 👍 / Olá 👋”
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ✅ ATIVIDADE 7 — ESCRITA GUIADA (AEE friendly)
+         - Aluno escreve uma frase simples
+         - Conferir se contém “Mi nombre es”
+         ========================================================= -->
+    <div class="section" id="sec7">
+      <h2>
+        7. <span class="chip" style="background:#16a34a;">ESCRIBIR</span>
+        <span>✍️</span>
+      </h2>
+
+      <p>Escreva uma frase (copie e complete):</p>
+      <div class="miniNote">
+        ✅ Modelo: <b>Mi nombre es</b> João. <br/>
+        (Troque “João” pelo seu nome.)
+      </div>
+
+      <input id="frase" type="text" placeholder='Digite aqui: "Mi nombre es ..."' />
+
+      <div class="row">
+        <button class="btn btn-audio" onclick="speakES('Mi nombre es');">🔊 Ouvir “Mi nombre es”</button>
+        <button class="btn btn-check" onclick="checkWriting()">✅ Conferir</button>
+      </div>
+
+      <div id="fb-write-ok" class="feedback ok">✅ Perfeito! Você escreveu a frase certinha.</div>
+      <div id="fb-write-bad" class="feedback bad">⚠️ Tente começar com <b>Mi nombre es</b>.</div>
+    </div>
+
+    <!-- =========================================================
+         ✅ FINALIZAR (só libera quando conclui as atividades)
+         ========================================================= -->
+    <button id="btnFinalizar" class="btn-finalizar" onclick="gerarCertificado()" disabled>
+      🔒 Complete as atividades para liberar o certificado
+    </button>
+
+    <!-- =========================================================
+         ✅ CERTIFICADO (aparece no final)
+         ========================================================= -->
+    <div id="certificado">
+      <h1 style="color:var(--success); margin-top:0;">🎓 ¡FELICIDADES!</h1>
+      <p>Certificamos que</p>
+      <h2 id="cert-nome" style="text-decoration: underline;"></h2>
+      <p>concluiu com sucesso a <b>Classe 01</b> de Espanhol na escola</p>
+      <h3 id="cert-escola"></h3>
+      <p>Turma: <span id="cert-turma"></span></p>
+      <hr/>
+      <p><strong>✅ Já sabe cumprimentar e dizer seu nome em espanhol!</strong></p>
+      <p>📅 <span id="data"></span></p>
+
+      <button class="btn btn-soft" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
+    </div>
+
+  </div>
+  <!-- =========================================================
+       ✅ FIM — HTML / ESTRUTURA DA AULA
+       ========================================================= -->
+
+  <!-- =========================================================
+       ✅ INÍCIO — JAVASCRIPT (LÓGICA)
+       - Narração (SpeechSynthesis)
+       - Controle de progresso
+       - Jogos/atividades
+       - Certificado
+       ========================================================= -->
+  <script>
+    /* =========================================================
+       ✅ 0) ESTADO (controle do que já foi concluído)
+       - Cada atividade conclui uma “chave”
+       ========================================================= */
+    const done = {
+      audio1:false,
+      sopa:false,
+      humor:false,
+      drag:false,
+      quiz:false,
+      memory:false,
+      writing:false
+    };
+
+    /* Total de atividades (para calcular % do progresso) */
+    const TOTAL = Object.keys(done).length;
+
+    /* =========================================================
+       ✅ 1) NARRAÇÃO EM ESPANHOL (SpeechSynthesis)
+       - Funciona offline (depende das vozes do dispositivo)
+       ========================================================= */
+    function speakES(texto){
+      const msg = new SpeechSynthesisUtterance();
+      msg.text = texto;
+      msg.lang = "es-ES";
+      window.speechSynthesis.cancel();   // para não sobrepor falas
+      window.speechSynthesis.speak(msg);
+    }
+
+    /* =========================================================
+       ✅ 2) MARCAR ATIVIDADE COMO CONCLUÍDA
+       - Atualiza barra de progresso
+       - Libera botão do certificado quando 100%
+       ========================================================= */
+    function complete(key){
+      if(!done[key]){
+        done[key] = true;
+        updateProgress();
+      }
+    }
+
+    function updateProgress(){
+      const doneCount = Object.values(done).filter(Boolean).length;
+      const pct = Math.round((doneCount / TOTAL) * 100);
+
+      const bar = document.getElementById("progressBar");
+      bar.style.width = pct + "%";
+      bar.textContent = "Progresso: " + pct + "%";
+
+      const btn = document.getElementById("btnFinalizar");
+      if(pct === 100){
+        btn.disabled = false;
+        btn.textContent = "🎓 FINALIZAR CLASE (LIBERAR CERTIFICADO)";
+      }
+    }
+
+    /* =========================================================
+       ✅ 3) ATIVIDADE SOPA DE LETRAS
+       - Clique em células para marcar
+       - Quando tiver H,O,L,A => conclui
+       ========================================================= */
+    const requiredLetters = new Set(["H","O","L","A"]);
+    const foundLetters = new Set();
+
+    document.getElementById("sopa").addEventListener("click", (e)=>{
+      const cell = e.target.closest(".cell");
+      if(!cell) return;
+
+      const letter = cell.dataset.letter;
+
+      /* Se for uma letra do alvo, marca como encontrada */
+      if(requiredLetters.has(letter)){
+        cell.classList.add("found");
+        foundLetters.add(letter);
+
+        /* Se achou todas => conclui */
+        if(foundLetters.size === requiredLetters.size){
+          document.getElementById("fb-sopa").style.display = "block";
+          complete("sopa");
+        }
+      }else{
+        /* Clique “errado” não precisa punir; AEE-friendly */
+        cell.style.filter = "brightness(.95)";
+        setTimeout(()=> cell.style.filter = "", 150);
+      }
+    });
+
+    /* =========================================================
+       ✅ 4) ATIVIDADE HUMOR (select)
+       ========================================================= */
+    function checkHumor(){
+      const v = document.getElementById("humor").value;
+      const ok = document.getElementById("fb-humor-ok");
+      const bad = document.getElementById("fb-humor-bad");
+
+      ok.style.display = "none";
+      bad.style.display = "none";
+
+      if(!v){
+        bad.style.display = "block";
+        return;
+      }
+
+      ok.style.display = "block";
+      complete("humor");
+      speakES(v); // fala a frase selecionada
+    }
+
+    /* =========================================================
+       ✅ 5) ATIVIDADE AUDIO (feedback)
+       - Quando clica no botão de áudio, marca e mostra feedback
+       ========================================================= */
+    function showAudioFeedback(){
+      document.getElementById("fb-audio1").style.display = "block";
+    }
+
+    /* OBS: aqui a conclusão do áudio acontece no onclick do botão
+       (complete('audio1')) — mas podemos mostrar feedback também */
+    document.querySelectorAll(".btn-audio, .btn-soft").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        showAudioFeedback();
+      });
+    });
+
+    /* =========================================================
+       ✅ 6) ARRASTAR PALAVRAS (Drag and Drop)
+       - Banco de palavras: Hola / Mi / nombre / es
+       - Slot1 aceita “Hola”
+       - Slot2 aceita “Mi nombre es” (em 3 passos)
+       ========================================================= */
+    let dragData = null;
+
+    /* Preparar eventos nos itens arrastáveis */
+    document.querySelectorAll(".dragWord").forEach(w=>{
+      w.addEventListener("dragstart", (e)=>{
+        dragData = w.dataset.word;
+        e.dataTransfer.setData("text/plain", dragData);
+      });
+    });
+
+    /* Preparar slots para receber */
+    document.querySelectorAll(".slot").forEach(slot=>{
+      slot.addEventListener("dragover", (e)=> e.preventDefault());
+      slot.addEventListener("drop", (e)=>{
+        e.preventDefault();
+        const word = e.dataTransfer.getData("text/plain");
+        const slotValue = slot.querySelector(".slotValue");
+
+        /* Slot 1: apenas “Hola” */
+        if(slot.dataset.accept === "Hola"){
+          slotValue.textContent = word;
+          slotValue.dataset.value = word;
+        }
+
+        /* Slot 2: precisa montar “Mi nombre es” em ordem
+           Guardamos como lista, mas mostramos juntinho */
+        if(slot.dataset.accept === "Mi nombre es"){
+          const current = slotValue.dataset.value ? slotValue.dataset.value.split(" ") : [];
+          current.push(word);
+
+          slotValue.dataset.value = current.join(" ");
+          slotValue.textContent = current.join(" ");
+        }
+      });
+    });
+
+    function checkDrag(){
+      const slot1 = document.querySelectorAll(".slot")[0].querySelector(".slotValue");
+      const slot2 = document.querySelectorAll(".slot")[1].querySelector(".slotValue");
+
+      const ok = document.getElementById("fb-drag-ok");
+      const bad = document.getElementById("fb-drag-bad");
+      ok.style.display = "none";
+      bad.style.display = "none";
+
+      const v1 = (slot1.dataset.value || slot1.textContent || "").trim();
+      const v2 = (slot2.dataset.value || slot2.textContent || "").trim();
+
+      /* Slot2 precisa exatamente “Mi nombre es” */
+      if(v1 === "Hola" && v2 === "Mi nombre es"){
+        ok.style.display = "block";
+        complete("drag");
+        speakES("Hola. Mi nombre es...");
+      }else{
+        bad.style.display = "block";
+      }
+    }
+
+    function resetDrag(){
+      document.getElementById("fb-drag-ok").style.display = "none";
+      document.getElementById("fb-drag-bad").style.display = "none";
+
+      document.querySelectorAll(".slotValue").forEach(s=>{
+        s.textContent = "?";
+        delete s.dataset.value;
+      });
+    }
+
+    /* =========================================================
+       ✅ 7) QUIZ
+       - Ao acertar => conclui
+       ========================================================= */
+    function answerQuiz(el, isCorrect){
+      const ok = document.getElementById("fb-quiz-ok");
+      const bad = document.getElementById("fb-quiz-bad");
+      ok.style.display = "none";
+      bad.style.display = "none";
+
+      /* limpa estilos nas opções */
+      document.querySelectorAll(".quizOption").forEach(o=>{
+        o.classList.remove("correct","wrong");
+      });
+
+      if(isCorrect){
+        el.classList.add("correct");
+        ok.style.display = "block";
+        complete("quiz");
+        speakES("¡Hola!");
+      }else{
+        el.classList.add("wrong");
+        bad.style.display = "block";
+      }
+    }
+
+    /* =========================================================
+       ✅ 8) JOGO DA MEMÓRIA
+       - Pares: (👋, Hola) (😊, Feliz) (😴, Cansado) (👍, Bien)
+       ========================================================= */
+    const pairs = [
+      {id:"a", face:"👋", match:"Hola"},
+      {id:"b", face:"Hola", match:"Hola"},
+
+      {id:"c", face:"😊", match:"Feliz"},
+      {id:"d", face:"Feliz", match:"Feliz"},
+
+      {id:"e", face:"😴", match:"Cansado"},
+      {id:"f", face:"Cansado", match:"Cansado"},
+
+      {id:"g", face:"👍", match:"Bien"},
+      {id:"h", face:"Bien", match:"Bien"},
+    ];
+
+    /* embaralhar */
+    function shuffle(arr){
+      return arr.map(v=> ({v, r:Math.random()}))
+                .sort((a,b)=> a.r-b.r)
+                .map(o=> o.v);
+    }
+
+    let memFirst = null;
+    let memLock = false;
+    let memMatched = 0;
+
+    function buildMemory(){
+      const grid = document.getElementById("memoryGrid");
+      grid.innerHTML = "";
+
+      memFirst = null;
+      memLock = false;
+      memMatched = 0;
+
+      const deck = shuffle([...pairs]);
+
+      deck.forEach(item=>{
+        const div = document.createElement("div");
+        div.className = "card";
+        div.textContent = "❓";
+        div.dataset.face = item.face;
+        div.dataset.match = item.match;
+        div.dataset.state = "hidden";
+        grid.appendChild(div);
+
+        div.addEventListener("click", ()=> onMemoryClick(div));
+      });
+    }
+
+    function onMemoryClick(card){
+      if(memLock) return;
+      if(card.dataset.state === "matched") return;
+      if(card.dataset.state === "revealed") return;
+
+      /* revelar */
+      card.dataset.state = "revealed";
+      card.classList.add("revealed");
+      card.textContent = card.dataset.face;
+
+      if(!memFirst){
+        memFirst = card;
+        return;
+      }
+
+      /* segunda carta */
+      memLock = true;
+
+      const same = memFirst.dataset.match === card.dataset.match;
+
+      if(same){
+        /* marcou par */
+        setTimeout(()=>{
+          memFirst.dataset.state = "matched";
+          card.dataset.state = "matched";
+          memFirst.classList.add("matched");
+          card.classList.add("matched");
+
+          memMatched += 1; // 1 par
+          memFirst = null;
+          memLock = false;
+
+          /* se completou 4 pares */
+          if(memMatched === 4){
+            document.getElementById("fb-mem-ok").style.display = "block";
+            complete("memory");
+            speakES("¡Muy bien!");
+          }
+        }, 250);
+      }else{
+        /* não é par: vira de volta */
+        setTimeout(()=>{
+          memFirst.dataset.state = "hidden";
+          card.dataset.state = "hidden";
+          memFirst.classList.remove("revealed");
+          card.classList.remove("revealed");
+          memFirst.textContent = "❓";
+          card.textContent = "❓";
+          memFirst = null;
+          memLock = false;
+        }, 700);
+      }
+    }
+
+    /* montar memória ao carregar */
+    buildMemory();
+
+    /* =========================================================
+       ✅ 9) ESCRITA GUIADA
+       - Precisa conter “mi nombre es” (ignora maiúsc/minúsc)
+       ========================================================= */
+    function checkWriting(){
+      const t = (document.getElementById("frase").value || "").trim();
+      const ok = document.getElementById("fb-write-ok");
+      const bad = document.getElementById("fb-write-bad");
+      ok.style.display = "none";
+      bad.style.display = "none";
+
+      const low = t.toLowerCase();
+
+      if(low.startsWith("mi nombre es")){
+        ok.style.display = "block";
+        complete("writing");
+
+        /* fala a frase inteira se tiver conteúdo */
+        if(t.length > 0) speakES(t);
+      }else{
+        bad.style.display = "block";
+      }
+    }
+
+    /* =========================================================
+       ✅ 10) CERTIFICADO
+       - Só funciona quando 100%
+       - Exige nome e escola
+       ========================================================= */
+    function gerarCertificado(){
+      const nome = document.getElementById("nome").value.trim();
+      const escola = document.getElementById("escola").value.trim();
+      const turma = document.getElementById("turma").value.trim();
+
+      if(!nome || !escola){
+        alert("Por favor, preencha seu nome e escola!");
+        return;
+      }
+
+      /* Preenche certificado */
+      document.getElementById("cert-nome").innerText = nome;
+      document.getElementById("cert-escola").innerText = escola;
+      document.getElementById("cert-turma").innerText = turma || "-";
+      document.getElementById("data").innerText = new Date().toLocaleDateString("pt-BR");
+
+      /* Mostra certificado e rola pro fim */
+      document.getElementById("certificado").style.display = "block";
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+      /* Narração final */
+      speakES("¡Felicidades! Has completado la clase uno.");
+    }
+
+    /* =========================================================
+       ✅ 11) INICIAR PROGRESSO EM 0%
+       ========================================================= */
+    updateProgress();
+  </script>
+  <!-- =========================================================
+       ✅ FIM — JAVASCRIPT (LÓGICA)
+       ========================================================= -->
+</body>
+</html>
